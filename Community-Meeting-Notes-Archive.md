@@ -1,5 +1,199 @@
 The archive of Community Meeting Notes. See the most recent and tentative agenda for the next meeting on [hackmd](https://hackmd.io/pq8MqmtxTFqqaiayFuuEYQ).
 
+## 2021-05-27
+
+(attending Martin, Joris, Stefanie, Thomas, Brendan)
+
+- `dask-geopandas`
+    - **Dask Summit workshop debrief**
+        - [Video Recording](https://zoom.us/rec/share/WFRbJZNlsdg49Oh1XxYmtheG2KTbL4-5AOj-_GuyBMjlLSQpabb0k2pbWPDgczmw.-F5hnexY3fEZ77_Z?startTime=1621508432000)
+    - **Google Summer of Code**
+        - We have one project on dask-geopandas development
+            - Logistics: 
+                - smaller meetings every week, aim for Thurs 4-5 PM UTC; Martin will setup meetings
+                - every 2 months a larger GeoPandas meeting
+                - use Github issues, PRs, GeoPandas gitter, [dask-geopandas gitter](https://gitter.im/geopandas/dask-geopandas)
+                - Martin is admin point of contact
+                - Blog posts from GSOC: these to get linked into NumFOCUS blog
+            - Goals:
+                - spatial partitioning
+                    - explore writing out to Parquet?
+                    - need to figure out partitioning methods, e.g., Hilbert curve
+                    - probably want to implement a couple methods: Hilbert, maybe a gridded approach
+                    - first identify some of the options:
+                        - simple grid
+                        - known regions (can do spatial clustering for getting more or less homogeneous sized partitions)
+                        - hilbert curve
+                        - quadtree: might work well, not exposed yet in GEOS C API / pygeos
+                        - strtree: don't have access to nodes / leaves via GEOS C API / pygeos
+                    - storage of partitions
+                        - right now just polygons as a geoseries
+                - spatial indexing
+                    - also want to make sure this gets done
+                    - only place this is currently used is for writing to Parquet and `cx` coordinate indexer
+                    - good starter PR: simple predicates: `intersects`; check for overlap with partition first, before checking geometries within partition
+        - feedback to rejected projects?
+    - **NumFocus SDG**
+        - Joris wants to apply for SDG to work on `dask-geopandas`
+        - Focus more on I/O
+            - Read large dataset, have `dask-geopandas` figure out partitioning to files
+            - Read index and bounding boxes into memory to drive the partitioning, then use the partion bounding boxes or lists of indexes to query out chunks of data
+            - Optimize parquet: store coordinates instead of WKB
+            - Feather support?  Right now using the dask support for Parquet, not available for Feather in dask; Joris has a prototype Feather file reader for dask
+            - Convert GDAL directly to Arrow memory format instead of WKB
+                - maybe do directly in GDAL
+                - try first in `pyogrio`
+- **GeoPandas Blog**
+    - Shall we create GeoPandas blog? We can follow pandas model with an aggregator.
+        - https://pandas.pydata.org/community/blog/
+        - Joris to reach out to Kelsey re: domain name for geopandas
+- **API of matrix binary operations**
+    - https://github.com/geopandas/geopandas/pull/1674
+    - We now have an implementation based on sparse matrix which works really well for all the use cases
+    - Qs:
+        - API
+        - which sparse backend? `scipy.sparse` or pydata `sparse`?
+        - Martin is planning to base the implementation around sparse approach
+        - Discuss next time
+- **API for interactive plotting**
+    - https://github.com/geopandas/geopandas/issues/1904
+    - We want pluggable interactive plotting backends. How to do it smoothly?
+        - interest from some of the plotting backends
+        - don't really want global config for plot method
+        - want to keep usage of static and interactive plotting separate, don't clobber the static implementation by using interactive plotting; keep these in separate methods
+        - add another method: `explore` / `view` for interactive maps
+    - datashader option to HVplot:
+        - works quite well for large data
+        - Joris follow up with them: can instance check be expanded to include geopandas geodataframes (via `dask-geopandas`), not just spatialpandas frames
+- **Community calls**
+    - we have a shared [Google Calendar](https://calendar.google.com/calendar/u/0?cid=MjhhbTQzczBjdnRldm9sdjg4YnJybTE2Z29AZ3JvdXAuY2FsZW5kYXIuZ29vZ2xlLmNvbQ) for GeoPandas-related events
+    - meetings are set to 17:00 UTC every two months (last Thursday)
+- **xyzservices**
+    - new package under geopandas umbrella
+    - formerly `contextily.providers`
+    - https://github.com/geopandas/xyzservices
+    - planning to have available before next release of geopandas
+    - will have 2 JSON formats:
+        - pretty version that includes metadata
+        - compiled / compressed version that is actually used in code; plan is to create via Github action
+- **Ecosystem update**
+    - `cuSpatial` should fully support geopandas-cuspatial dataframe conversion in the next release
+- **Shapely 2.0**
+    - Joris planning to do more on this in June
+    - main blocking issue is the discussion around STRtree
+    - Differences in minimum rotated rectangle between Shapely's pure python method and method in GEOS
+        - Follow up with GEOS team about differences 
+        - OpenCV method same as SHapely
+        - Also a method in PostGIS - is it the same
+- **Pyogrio**
+    - Brendan: transfer to GeoPandas org
+- **Other**
+
+
+## GSOC coordination
+
+
+- Weekly weekings
+- Use public channels for discussion / questions (github issues, gitter channel, (specific? -> make a dask-geopandas channel))
+- Single Point of Contact (more for administrative questions)
+    - Martin
+- Blog: on NumFOCUS & personal site is fine, no need for GeoPandas branded one
+
+
+
+## 2021-03-25
+(attending: Martin, Joris, James, Brendan, Sangarshanan, Levi)
+- **Google Summer of Code**
+    - We have submitted 3 project ideas
+        - Pure Python IO
+        - Plotting enhancements
+        - `dask-geopandas`
+        - https://github.com/geopandas/geopandas/wiki/Google-Summer-of-Code-2021
+    - Students should get in touch now and submit proposals within weeks
+        - students will start applying next Monday
+        - We need to select students between mid-April and mid-May
+    - Should we advertise it more? Prospect on possible students?
+        - TODO: Post on Twitter again (done)
+        - PySAL: primarily recruits from own students; ~1/2 have been affiliated that way
+- **Community repository**
+    - we have a new geopandas/community repo
+        - if not package specific to not specific to code, governance, code of conduct, post to this
+        - if specific to GeoPandas post issues to GeoPandas instead
+        - use for announcing meetings or proposals (workshops, funding)
+    - how should we efficiently use it?
+    - https://github.com/geopandas/community
+    - TODO: post issue for how to get funding for GeoPandas features or ideas list for potential future grants
+- **Community calls**
+    - shall we switch to some predictable schedule? (Bi-)Monthly?
+    - start with bimonthly on last Thursday of each month
+        - TODO: post schedule to community repo
+    - archive prior call notes to community repo; keep markdown doc for latest meeting
+- **dask-geopandas**
+    - repository moved to GeoPandas org
+    - https://github.com/geopandas/dask-geopandas
+    - Dask-Summit workshop proposal
+        - In May: https://summit.dask.org/
+        - submitted proposal around scaling GeoPandas vector operations
+        - Could have a presentation about current status of dask-geopandas
+        - Some discussion around spatial partitioning
+        - Look for ways to collaborate with spatial pandas
+        - Would be good to do visualization of bigger data
+        - TODO: add issue in community repo for ideas for this workshop
+    - First alpha released on PyPI, still needs conda-forge
+        - Martin: will add to conda-forge
+        - Biggest needs: spatial index and overlap operations
+- **User-friendly API of matrix binary operations**
+    - would be nice to have "`intersects_matrix`" in 0.10
+    - We should agree on the API design, implementation should be straigtforward based on `query_bulk`,
+    - https://github.com/geopandas/geopandas/pull/1674
+    - returning a list maybe not particularly useful
+    - might be a good to have a few example use cases
+        - does any polygon in input intersect any in right dataframe
+        - which of them in left dataframe intersects any in right dataframe
+        - how many intersects
+    - use outer strategy with sparse argument
+        - currently don't depend on scipy; makes it harder to use sparse option
+        - can keep sparse as an optional argument; fall back to full matrix
+    - another alternative is to use xarray and pydata sparse backend (optional dependencies)
+    - could just return dense pandas table of left and right indices
+- **Interactive plotting**
+    - the existing tools are not as friendly as we thought
+    - folium-based implementation of `GeoDataFrame.view()` mirroring the language of `plot()`
+    - https://github.com/martinfleis/geopandas-view
+    - should it be embedded in GeoPandas? Or as an affiliated project under GeoPandas repo?
+    - [@sangarshanan](https://github.com/Sangarshanan) is willing to help maintaining it
+    - status: most of the stuff supported for static plotting in matplotlib is now supported against folium
+    - considerations for API:
+        - plotting backend provider
+        - namespacing folium / interactive methods to prevent collision with static plotting
+        - over some threshold do not want to plot in folium
+        - might be good to look at how `sf` in R handles translation to backend providers
+        - implementation of backend can be outside GeoPandas; might be easier to have this directly in GeoPandas in order to allow it as a default (not a lot of code)
+    - will do a bit more work to polish then migrate into GeoPandas
+- **contextily providers module**
+    - there is an idea to convert contextily providers module to a separate package
+    - both contextily and `view()` could be using it + others
+    - https://github.com/geopandas/contextily/issues/153 and partially https://github.com/geopandas/contextily/issues/172
+- **Ecosystem update**
+    - pygeos/shapely2.0
+        - Current blocker: STRtree design (https://github.com/Toblerity/Shapely/pull/1064, https://github.com/Toblerity/Shapely/pull/1094)
+        - Shapely 1.8 release in prep for the transition; will raise deprecation warnings
+        - After 1.8, move pygeos code into Shapely; will need to coordinate with pygeos
+    - pyogrio
+        - Windows support?
+        - Do we need something similar as `fiona.Env` ?
+- **geopandas.org**
+    - we still don't have access to the domain to point it to RTD
+        - Joris will ping Kelsey J.
+    - also need to have ownership in Pypi; need to be able to add others
+    - conda forge:
+        - anyone can help maintain this
+        - currently Joris, James, Filipe
+- **NumFOCUS small grants**
+    - do we want to apply for something in the near future?
+    - anyone has capacity?
+    - next round likely before summer
+    - open issue on community repo
 
 ## 2021-03-25
 (attending: Martin, Joris, James, Brendan, Sangarshanan, Levi)
