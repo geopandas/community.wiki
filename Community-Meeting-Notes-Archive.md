@@ -1,5 +1,12 @@
 The archive of Community Meeting Notes. See the most recent and tentative agenda for the next meeting on [hackmd](https://hackmd.io/pq8MqmtxTFqqaiayFuuEYQ).
 
+- [2021-05-27](#2021-05-27)
+- [2021-05-24 GSOC coordination](#2021-05-24-gsoc-coordination)
+- [2021-03-25](#2021-03-25)
+- [2021-01-14](#2021-01-14)
+- [2020-08-20: A second meeting!](#2020-08-20-a-second-meeting)
+- [2020-05-07: A first meeting!](#2020-05-07-a-first-meeting)
+
 ## 2021-05-27
 
 (attending Martin, Joris, Stefanie, Thomas, Brendan)
@@ -90,10 +97,9 @@ The archive of Community Meeting Notes. See the most recent and tentative agenda
 - **Other**
 
 
-## GSOC coordination
+## 2021-05-24 GSOC coordination
 
-
-- Weekly weekings
+- Weekly meetings
 - Use public channels for discussion / questions (github issues, gitter channel, (specific? -> make a dask-geopandas channel))
 - Single Point of Contact (more for administrative questions)
     - Martin
