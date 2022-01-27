@@ -1,11 +1,278 @@
 The archive of Community Meeting Notes. See the most recent and tentative agenda for the next meeting on [hackmd](https://hackmd.io/pq8MqmtxTFqqaiayFuuEYQ).
 
+- [2022-01-27](#2022-01-27)
+- [2021-12-02](#2021-12-02)
+- [2021-09-30](#2021-09-30)
+- [2021-08-05](#2021-08-05)
 - [2021-05-27](#2021-05-27)
 - [2021-05-24 GSOC coordination](#2021-05-24-gsoc-coordination)
 - [2021-03-25](#2021-03-25)
 - [2021-01-14](#2021-01-14)
 - [2020-08-20: A second meeting!](#2020-08-20-a-second-meeting)
 - [2020-05-07: A first meeting!](#2020-05-07-a-first-meeting)
+
+## 2022-01-27
+
+(attending: Martin Fleischmann, Brendan Ward, Thomas Statham, Matt Richards, Levi Wolf, Joris Van den Bossche, Alan Snow)
+
+- Community call time
+    - Matt is in UTC+10, Brendan UTC-8, Alan is UTC-6, Joris is UTC+1, Martin and Levi are UTC
+    - Shall we consider different time or switching between them periodically?
+    - Next time will try later UTC time (20:00 UTC?)
+- Ecocystem updates
+    - GeoPandas
+    - Shapely 2.0
+        - pygeos is now merged into `master`; this breaks GeoPandas but [PR underway](https://github.com/geopandas/geopandas/pull/2275)
+    - Dask-geopandas
+    - GeoArrow spec
+        - https://github.com/jorisvandenbossche/python-geoarrow/
+        - https://github.com/paleolimbot/geoarrow
+    - Pyogrio (need another Conda release)
+        - GDAL / GeoArrow bridge; use GeoArrow as transport between GDAL/OGR and numpy arrays instead of WKB
+    - XYZ services: also have made recent updates
+- NumFOCUS SDG (S2?)
+    - Round 1
+        - Call for Proposals Announcement: February 4, 2022
+        - Proposal Submission Deadline: March 4, 2022
+        - Committee Selection Deadline: March 18, 2022
+        - Notification to Applicants Deadline: April 15, 2022
+    - Ideas:
+        - seed funding to start bindings to Google S2 (need to follow up with Benoit); if still interested schedule follow up meeting to work out proposal details
+        - https://github.com/geopandas/community/issues/10
+- GSoC
+    - New flexible format: contributors determine if they are short or long format
+    - https://developers.google.com/open-source/gsoc/timeline
+    - will work with NumFOCUS like last time
+    - Need to start drafting list of ideas; discuss at next meeting
+        - Consider including S2 as a project
+        - pure python I/O (mostly on geopackage side)
+        - make mapping better
+        - see the last year https://github.com/geopandas/geopandas/wiki/Google-Summer-of-Code-2021
+    - Complete outstanding tasks from GSoC 2021
+        - need notebook demonstrating new stuff (Thomas has ready now, just needs review)
+        - other minor tasks; see dask-geopandas issues
+- [GeoPython 2022](https://2022.geopython.net/)
+    - Basel Switzerland June 13-15 (hybrid; might have in-person component)
+    - Talk submission end of Feb, workshops end of March
+    - Might be good to have a talk on state of GeoPandas and ecosystem
+    - Might be good to have workshop on dask-geopandas
+- [Foss4G](https://2022.foss4g.org/)
+    - Firenze Italy, Aug 22-28
+    - Deadlines: Talks/papers: end of Feb
+    - Let's follow up offline with Martin, Joris, Levi
+- GeoPandas 0.11 release timeline
+    - should there be one more release before shapely 2.0 support?
+    - Issues around GeoDataFrame constructor / active geometry columns
+        - 0 geometry columns -> no GeoDataFrame
+        - \>=1 geometry columns -> keep GeoDataFrame, even if active is not present
+            - better handle the case of the active geometry column being present
+            - better handle crs on the geodataframe
+- dask-geopandas 0.1 release timeline
+    - want to include spatial shuffle, documentation updates, Hilbert distance with numpy
+        - `read_file` via pyogrio would also be nice to include and nearly ready; Joris will look at this again soon
+    - Hilbert distance: do we want to have this in GEOS C API and just include in Shapely 2.0?  Unlikely to be faster having this as a scalar ufunc against GEOS
+        - TODO: open issue upstream at GEOS
+    - [regression](https://github.com/dask/dask/issues/8611) in `dissolve` operation
+        - dask renames columns in intermediate aggregation results then names them back; this creates a new GeoDataFrame with no geometry, which then fails in subsequent step
+- possible dask-geopandas funding from the GDSL
+    - may be opportunity to fund someone on dask-geopandas
+- GeoPandas roadmap
+    - moved from last meeting
+    - Some notes about this in the first meeting notes: https://github.com/geopandas/community/wiki/Community-Meeting-Notes-Archive#2020-05-07-a-first-meeting
+
+## 2021-12-02
+
+(attending: Martin Fleischmann, Joris Van den Bossche, Brendan Ward, Benoit Bovy, Alan Snow, Jan Simbera)
+
+- Ecosystem updates
+    - GeoPandas:
+        - pyogrio engine (https://github.com/geopandas/geopandas/pull/2225)
+            - longer term may want to do a hard switch from Fiona to pyogrio; some problems if both are installed via pip (conda is OK)
+            - may also want to make the backends optional, and install pure python support for Shapefile / geopackage by default (or leave all as optional)
+            - may want to look into xarray engine loading model
+            - need to figure out how to build wheels for pyogrio
+    - Shapely 2.0 / pygoes
+        - The merge is finally happening! (this will also mean that Shapely main branch is temporarily not working with GeoPandas)
+        - push new feature development to shapely instead of pygeos
+        - pygeos 0.12 release coming soon
+        - once pygeos is fully integrated into Shapely and stable, then archive pygeos; will remove pygeos opt dep. from geopandas by geopandas 1.0
+    - Dask-GeoPandas
+        - much of the core functionality, mostly working on spatial partitions
+    - GeoArrow specification
+        - First draft: https://github.com/geopandas/geo-arrow-spec/pull/12
+        - `__geo_arrow_interface__` in Python?
+        - goal is to have arrow native way to store geometries instead of WKB for storage, uses compact storage of coordinates
+        - approach already used by cuSpatial for copying spatial data to GPU
+        - already some of the basic functionality in pygeos / Shapely 2.0 (get rings, coordinates, etc); requires multiple steps, but already faster than WKB conversion.
+        - goal is to have one function that does this conversion
+- Expansion of the team
+    - Martin's time is restricted in the following months leading to long response times on issues and PRs
+    - consider using triage approach
+    - need to formalize approach for adding new committers
+- S2 geometry engine
+    - see [this thread](https://twitter.com/benbovy/status/1463961016342134784) for context
+    - https://github.com/benbovy/pys2index
+    - overview from Benoit:
+        - lightweight wrapper for S2 point index with API similar to `scipy.spatial.cKDTree`
+        - performance in benchmarks so far is quite fast
+        - would like to have vectorized wrappers for S2
+        - S2 appears to be actively maintained and about to get additional functionality soon
+        - used python-xtensor and pybind11 to work with S2 and numpy arrays
+    - Two possible approaches to integrate:
+        - own way to store geometries specfic to backend engine; convert geometries on the fly to S2 objects as part of specific operation (e.g., predicate)
+            - R library converts on the fly to GEOS or S2 as needed
+            - More info: https://r-spatial.github.io/sf/articles/sf7.html
+    - Wrapper classes:
+        - pygeos uses Python C extension wrapper for GEOS geometries so that GEOS objects are managed according to Python object lifecycles
+    - related [issue](https://github.com/geopandas/geopandas/issues/2098)
+    - consider putting in a request for NumFOCUS small development grant to start building out some of this support (next cycle may open early 2022): https://numfocus.org/programs/small-development-grants
+- Formalise and publish a roadmap
+    - Some notes about this in the first meeting notes: https://github.com/geopandas/community/wiki/Community-Meeting-Notes-Archive#2020-05-07-a-first-meeting
+- 2022 meetings schedule
+    - keep current cycle: last Thurs of uneven months, same UTC time
+
+## 2021-09-30
+
+(attending: Martin Fleischmann, Joris Van den Bossche, Levi Wolf, Thomas Louf, Brendan Ward, Daniel Alejandro Mesejo-Leon, Imanol)
+
+- 0.10 release
+    - [#2076](https://github.com/geopandas/geopandas/issues/2076)
+    - `sindex.nearest` vs `sindex.nearest_all` API
+        - [#1977 comment](https://github.com/geopandas/geopandas/issues/1977#issuecomment-928918198)
+        - decision: `sindex.nearest` takes parameters `return_all=True/False`, `max_distance=None/float value`, `return_distance=True/False`
+            - use pygeos.nearest_all under the hood unless parameters are such that nearest will suffice
+    - sjoin/overlay/clip as methods (https://github.com/geopandas/geopandas/issues/2141)
+        - decision: discuss more on the issue
+    - deprecations (https://github.com/geopandas/geopandas/pull/2100)
+        - decision: merge after 0.10
+    - approved / partially approved PRs tagged to 0.10:
+        - [Add id_as_index argument to GeoDataFrame.from_features](https://github.com/geopandas/geopandas/pull/2003)
+            - decision: not ready for 0.10
+        - [ENH: expose points_from_xy as a GeoSeries method](https://github.com/geopandas/geopandas/pull/1936)
+            - decision: ready for merge
+        - [BUG: Fix multipoint clipping](https://github.com/geopandas/geopandas/pull/1909)
+            - decision: Joris will review after meeting
+    - let's release this evening?
+        - decision: no.
+- geopandas.org domain
+    - any updated regarding ownership?
+    - need to find someone who can get a direct response from Kelsey
+- geopandas/benchmarks repo (or benchmark-data)
+    - for macro benchmarks that don't fit into the ASV benchmarks
+    - use issues to nominate datasets to use for benchmarks
+    - GADM polygons often offer very good variety in terms of points-per-polygon
+    - railways, municipalities..
+- EPSRC grant call
+    - grant proposal is coming along; due Oct 14
+    - integrating pygeos and geopandas-dask philosophies into core geopandas plus integration with other libraries
+    - need
+        - letter of support from Tom Augspurger (w/ planetary computer) (if anyone has better contact info than his gmail, send to levi.john.wolf@bristol.ac.uk)
+        - 2 page resume/CV for @jorisvandenbossche & @martinfleis
+    - proposal text:
+        - https://www.overleaf.com/project/614c3cee645a386573cccc2a
+- Sub-project status updates:
+    - dask-geopandas
+        - once shuffle is in place will make next release (0.1) and publicize more
+        - already in planetary computer docker images
+        - had a Google Summer of Code project on this focused on spatial partitioning methods
+    - pygeos / Shapely 2.0
+        - GEOS 3.10 release coming soon; will have some things that we'd like to add
+        - Shapely 1.8 is ready with all deprecations in place, just needs to be reviewed / released
+        - will migrate pygeos into shapely after 1.8 is out
+        - need to coordinate with Sean Gillies re: committers / admin rights
+    - pyogrio
+        - after geopandas 0.10, add an engine keyword to read_file / to_file to use 
+            - create issue for this (-> who?)
+        - longer term (geopandas 1.0) aim to have Fiona replaced by pyogrio
+        - we can also expose the pyogrio helper functions in geopandas (eg `list_layers()`)
+    - xyzservices (https://github.com/geopandas/xyzservices)
+    - contextily
+
+
+## 2021-08-05
+(attending: Martin Fleischmann, Levi Wolf, Stefanie Lumnitz, Tom Augspurger, Brendan Ward, Joris Van den Bossche, Thomas Statham)
+
+- Microsoft / planetary-computer & tabular data
+    - https://planetarycomputer.microsoft.com/catalog
+    - based around STAC; supports Zarr / NetCDF.  Working on expanding to tabular support
+    - wanting to refine recommendations for representing tabular data
+        - use Parquet format
+        - need to finalize the implementation of geo-arrow-spec in Geopandas
+            - [metadata](https://github.com/geopandas/geo-arrow-spec/pull/2) is mostly done
+            - storage currently uses WKB (will always support this as a fallback), planning to revist this to optimize using Arrow data structures
+            - would like GDAL to support this as well; longer term want to use the Arrow C data API (both for file formats as well as transport after reading those to downstream libs like Geopandas)
+    - See [Cloud Data Warehouse Geospatial Interoperability](https://github.com/opengeospatial/cdw-geo)
+        - this is just getting off the ground
+- **NumFOCUS dask-geopandas IO project**
+    - see [proposal](https://docs.google.com/document/d/1ZCHeTPgiaZ1V1j2FSeRLBsjoINJpKu76IuiSb-ELcLE/edit)
+    - Parquet support is mostly complete
+    - Feather dataset (https://github.com/geopandas/dask-geopandas/pull/91/)
+    - Plan is to:
+        - read bounds from file (already implemented)
+        - use methods in `dask-geopandas` to determine partitions (via Hilbert curve distance, etc)
+        - then read underlying features into those paritions
+    - Timeline is next ~3 months
+- **funding**
+    - https://www.ukri.org/opportunity/software-for-research-communities/?utm_medium=email&utm_source=govdelivery
+        - limited to UK research staff
+        - plan is to expand on work in `dask-geopandas` plus other foundational work around spatial indexes, topologies, top-K nearest geometries
+        - expression of interest due in a month
+        - letters of recommendation in late Sept.
+        - will post public request for comment about the work proposed here
+        - needs to be driven by community demand
+- **xyzservices release**
+    - https://github.com/geopandas/xyzservices
+    - takes contextily providers (metadata for tile providers) and puts into dedicated package
+        - goal is centralized package to be used within the ecosystem
+        - contextily will be updated soon to use this
+    - pushing more broadly within ecosystem; other packages starting to use or expressed interest
+- **installation as `geopandas` and `geopandas-base` to either get minimal dependencies or most dependencies**
+    - https://github.com/geopandas/geopandas/issues/1313
+    - https://github.com/geopandas/geopandas/issues/1261
+    - now a `geopandas-base` on conda-forge
+    - need to decide what to do about `pip` installs
+        - if make it leaner (remove fiona, rtree) will make it much easier to install
+        - use install options,e.g., `[full]` to add the others
+    - may want to consider `pyproj` as optional dep and lazy load
+    - `pygeos` has good support with `pip` (getting better very soon with CI wheel builds)
+- **API for tools**
+    - `gdf.sjoin(other)` vs `geopandas.sjoin(left, right)` [#1984](https://github.com/geopandas/geopandas/pull/1984)
+    - need to define rules for what is a method vs a function
+        - method approach is more common for pandas
+        - for `dask-geopandas` method is preferred
+        - `clip` is potentially problematic since supported by pandas, but since it is a numeric method not applicable to geometries anyway (currently fails), probably OK to make `clip` here support only geometry implementation
+    - duplicate vs deprecate functional approach?
+        - in favor of deprecation, though a bit annoying for community since functions are widely used
+        - short term can pass through functional to method approach to limit duplication of code
+        - start teaching around the method approach
+        - next release aim to have method approach, release after mark functional ones as deprecated
+- **API of matrix binary operations**
+    - https://github.com/geopandas/geopandas/pull/1674
+    - We now have an implementation based on sparse matrix which works really well for all the use cases
+    - API:
+        - always return sparse array (use `sparse` package as optional dependency)
+            - basic support for sparse in dask (using scipy.sparse) but lots of things not yet in place
+            - have a keyword for sparse backend `scipy.sparse` or pydata `sparse`?
+        - single method (predicate is a parameter) vs one method per predicate (which could use the former internally)
+            - could also have `predicate_matrix` for everything, and also expose `intersects_matrix` since this is most likely used
+- **pyData Global**
+    - possible talk on updates in Geopandas
+- **type hints**
+    - lots of outstanding PRs -> start with reviewing the geoseries.py file
+    - testing
+    - may not want to do for next release
+    - for internal functions, aim to have strict types
+- **0.10 release target**
+    - add `explore` as a highlight in this release
+- **Shapely 2.0**
+    - slowly moving forward
+    - STRtree discussion resolved
+    - need to have a shapely 1.8 release first
+    - branch in shapely using pygeos is ready to merge into master
+    - numpy warnings -> also ignore in geopandas (TODO Joris)
+- **functions in pygeos as methods on GeoSeries**
+    - https://github.com/geopandas/geopandas/issues/2010
+    - in favor of doing this; hard requirement on pygeos is fine
 
 ## 2021-05-27
 
