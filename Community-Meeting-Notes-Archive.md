@@ -1,5 +1,10 @@
 The archive of Community Meeting Notes. See the most recent and tentative agenda for the next meeting on [hackmd](https://hackmd.io/pq8MqmtxTFqqaiayFuuEYQ).
 
+- [2022-09-01](#2022-09-01)
+- [2022-07-28](#2022-07-28)
+- [2022-06-02](#2022-06-02)
+- [2022-04-28](#2022-04-28)
+- [2022-03-31](#2022-03-31)
 - [2022-01-27](#2022-01-27)
 - [2021-12-02](#2021-12-02)
 - [2021-09-30](#2021-09-30)
@@ -10,6 +15,258 @@ The archive of Community Meeting Notes. See the most recent and tentative agenda
 - [2021-01-14](#2021-01-14)
 - [2020-08-20: A second meeting!](#2020-08-20-a-second-meeting)
 - [2020-05-07: A first meeting!](#2020-05-07-a-first-meeting)
+
+## 2022-09-01
+
+Attendees: Martin Fleischmann, Brendan Ward, Joris van den Bossche, Matt Richards
+
+- Shapely 2.0, pygeos and a strategy to phase-out different geometry engines
+    - https://github.com/geopandas/geopandas/pull/2275#issuecomment-1206347135
+    - Decision: release as 0.12 with Shapely 2.0 support once 2.0b1 is released; can merge PR right after updating to latest Shapely
+    - warn during import if detect shapely 2.0 (full release, not beta) and pygeos are both installed; provide instructions on how to set env var
+- Requirements for [NumFOCUS fiscal sponsorship](https://numfocus.org/projects-overview):
+    - application questionnaire: https://docs.google.com/document/d/1axg8QK_onmUemh2ylsNvaGToM9NNvCAlguRkU2S8hcs/edit
+        - (contact Brendan for write privileges in short term)
+    - application deadline 0ct 15, notification Nov 30
+    - comprehensive model vs grantor-grantee model
+        - Joris can check re: other NumFOCUS projects
+        - May need to follow up with NumFOCUS to clarify
+    - Need 5 signatories
+    - Roadmap
+        - GeoPandas 1.0:
+            - only Shapely 2.0, no PyGEOS / Shapely 1.8x shims
+            - feature parity with shapely, at least for easy ones that are element-wise operations
+            - preparation of geometries; need good automatic behavior
+            - are there any API changes we want to make / remove?
+            - re-enable documentation page in main repo?
+        - Also project-level roadmap:
+            - I/O, scaling, S2 geographic 
+            - link to Geopandas roadmap from higher-level roadmap
+        - inspiration:
+            - [numpy](https://github.com/numpy/numpy/blob/main/doc/neps/roadmap.rst)
+            - [pandas](https://pandas.pydata.org/about/roadmap.html)
+    - Governance
+        - "NumFOCUS requires fiscally sponsored projects to have an explicit governance structure listed publicly on the project website or documentation."
+        - initial draft: https://docs.google.com/document/d/1N2BbZe1PujL69req9wAA0_xUb_EPoOSoWxt2CuTpilg/edit?usp=sharing
+            - (contact Brendan for write privileges in short term)
+        - insipiration: 
+            - [numpy](https://numpy.org/doc/stable/dev/governance/governance.html)
+            - [pandas](https://github.com/pandas-dev/pandas-governance)
+            - [jupyter](https://github.com/jupyter/governance/blob/master/governance.md)
+            - [matplotlib](https://matplotlib.org/governance/)
+            - [conda-forge](https://conda-forge.org/docs/orga/governance.html)
+            - https://gitlab.com/rconf/userknowledgebase/-/issues/78
+            - https://scikit-learn.org/stable/governance.html
+            - PySAL: https://github.com/pysal/governance
+        - need to define:
+            - location: add to community repo, in order to apply to all GeoPandas subprojects?  Or within main repo docs?
+                - See Jupyter model: dedicated repo for governance, associated documentation page in main repo
+                - Put into dedicated repo
+            - project roles and associated mechanics: steering council, lead developer, etc
+                - Steering council:
+                    - example: for PySAL there are 20 devs and 3 serve on the council on annual basis; self-nominations and voting each year
+                - need to decide period of membership on steering council
+            - process for updating governance docs
+        - will need to be updated after acceptance by NumFOCUS:
+            - add [NumFOCUS subcommittee](https://jupyter.org/governance/governance.html#numfocus-subcommittee)
+            - add [Intitutional partners and funding section](https://jupyter.org/governance/governance.html#institutional-partners-and-funding)
+- Code of conduct
+    - PSF has group that can receive code of conduct reports
+    - May also be able to get NumFOCUS to do this: https://numfocus.org/code-of-conduct
+    - General desire to have reports go to people that are not also on the steering council
+
+
+## 2022-07-28
+
+Attendees: Martin Fleischmann, Brendan Ward, Thomson Comer
+
+- Preserving sindex in copies of GeoDataFrame (https://github.com/geopandas/geopandas/issues/2510)
+    - in favor of the idea but may be very complex
+    - with pygeos / shapely 2.0 it is very fast to build the index, but slower with RTree; checking against original may be more computationally expensive than just building new tree
+        - need to time it to be sure
+- Discontinued Windows wheels (https://github.com/geopandas/geopandas/issues/2465)
+    - unclear of state, there is an archive version as of June 26, 2022 at: https://www.lfd.uci.edu/~gohlke/pythonlibs/
+    - Fiona is working toward having Windows wheel builds same way as pyogrio
+- Projecting to WGS84 when outputing GeoJSON 
+    - old PR: https://github.com/geopandas/geopandas/pull/416
+    - may need to document thatwe are following the 2008 spec (no automatic reprojection) rather than RFC7946 (2016 spec).
+    - Ideally would reproject because of latest / formal spec, but GDAL does not do by default
+    - Fiona / pyogrio always 
+    - For to_json, add a flag that by default does what GDAL does (no automatic reprojection) with initial default of `None` (what is in PR); maybe flip this over a deprecation period to automatic
+    - Path forward: work on getting existing PR merged, document inconsistency vs Fiona / Pyogrio
+- M1 / Arm64 installation issues via pip
+    - seems to require uninstalling then building binary deps (pygeos, shapely, pyogrio) from source; do we want to note this in the docs?
+    - Installation all works fine for Martin using mamba-forge / conda-forge; these are what we should document
+    - Pip: generally no wheels available for M1 (pygeos has them)
+    - https://github.com/geopandas/geopandas/issues/1816#issuecomment-1003093329
+- modernizing setup.py => pyproject.toml per PEP 621
+    - https://github.com/shapely/shapely/pull/1426
+- cuSpatial:
+    - Thomson joined to represent project
+    - wants to have API parity with GeoPandas
+    - Working on geoarrow spec
+    - Working on I/O between cuSpatial and GeoPandas using geoarrow
+    - For feature parity, will need to rewrite core GEOS functionality for CUDA
+        - Working on implementing DE-9IM
+        - then projective transforms (similar to pyproj)
+    - team is largely focused on C++ header only libraries
+    - Working on defining I/O between geopandas / GEOS objects and arrow for use in CUDA
+    - also wanting to support dask-geopandas integration with cuSpatial
+- adding `poetry`-specific sections to `pyproject.toml`?
+    - consider adding these in pyogrio as a test for folks that use poetry
+- S2 NumFOCUS grant
+    - Follow up with Benoît re: schedule for this
+- Next NumFOCUS grant cycle(s)
+    - next proposal submission deadline: September 2, 2022
+    - Joris may have a contact to work on a NumFOCUS grant
+- shapely 2.0 update
+    - getting close to 2.0a1 release
+- using quadtree to help with partitioning of geometries for dask-geopandas
+    - already a python implementation of quadtree
+    - could expose a CAPI in GEOS against quadtree
+    - helps because you know the rectangular geometries of the quads, but to do this you need to process all the geometries at once
+        - could maybe do as a 2 pass operation; create the quadtree structure then have workers populate geometries into it
+        - look at the cuSpatial quadtree implementation for inspiration
+- pyogrio update:
+    - fix conda-forge for 0.4.1 release; some issues building, Martin will follow up with conda-forge folks
+- next meeting schedule?
+    - Martin will work with Joris to set next meeting date
+
+
+
+## 2022-06-02
+
+Attendees: Martin Fleischmann, Joris van den Bossche, Brendan Ward
+
+
+- GeoPandas 0.10.3 (aim for next couple of days?  Nope: superseded by below)
+    - Can include just GeoParquet 0.4.0, regression fixes
+    - Regression: https://github.com/geopandas/geopandas/issues/2282
+- GeoPandas 0.11 (aim for next couple of days)
+    - One option, cut release from main (w/o pyogrio yet):
+    - Or try to include pyogrio and other larger changes still in progress; but will take longer
+    - Make Fiona truly optional: https://github.com/geopandas/geopandas/pull/2427
+- S2 NumFOCUS grant
+    - See writeup of 6/1/2022 discussion at: https://hackmd.io/FiNFZ6wkQCufZyyxBewFYA?both
+    - Still need to figure out how we want to do bindings (e.g., using pybind11)
+- GSoC update
+    - no projects selected this year
+- GeoPython 2022
+    - dask-geopandas workshop (2 hours)
+    - GeoPandas talk
+- FOSS4G
+    - state of GeoPandas talk
+- NumFOCUS small development grants (https://numfocus.org/programs/small-development-grants):
+    - round 2 closes June 5
+    - round 3 closes Sept 2:
+        - check in on this in July dev meeting
+        - maybe put in for pyogrio GDAL Arrow I/O
+- Ecosystem updates:
+    - pyogrio
+        - Update PR to integrate pyogrio: https://github.com/geopandas/geopandas/pull/2225
+        - Goal for 0.4.0 is to make sure that pyogrio passes all Geopandas I/O tests
+        - Need to handle I/O for datetimes:
+            - Bug fix for reading datetime: https://github.com/geopandas/pyogrio/pull/111
+            - For conversion to pandas we need nanosecond resolution
+            - Look into adding datetime write support: https://github.com/geopandas/pyogrio/issues/58
+        - need to rename `layer_geometry_type` => `geometry_type` for consistency with everywhere else we use it
+        - Merge: https://github.com/geopandas/pyogrio/pull/110
+        - Try to figure out what is causing failure on Linux: https://github.com/geopandas/pyogrio/pull/104
+        - Once vcpkg is updated to GDAL 3.5 / Cmake build we need to update our pinned version
+    - shapely
+        - STRtree API: query() returns indices, query_items() returns custom items, query_geoms() returns geometries; add deprecation warning to 1.8 branch
+        - Adding new GEOS 3.11 functionality:
+            - Consider adding more PRs soon
+    - GDAL:
+        - GeoParquet / GeoArrow support landed in 3.5.0
+        - Arrow I/O interface coming in GDAL C API; pyogrio opt-in if GDAL new enough and pyarrow available
+    - GeoParquet spec:
+        - O.4.0 support now in place
+
+
+## 2022-04-28
+
+Attendees: Martin Fleischmann, Joris van den Bossche, Levi John Wolf, Matt Richards, Pieter Roggemans, Brendan Ward
+
+- Ecosystem updates:
+    - pyogrio:
+        - mixed geometries
+            - https://github.com/geopandas/pyogrio/pull/75
+            - Fiona always uses "Unknown" for mixed pluralities, `ogr2ogr` generally preserves existing type
+            - by default (allow user to opt-out), try to write (promote if needed), fall back to "unknown"
+            - maybe change `geometry_type` parameter to be instead allow toggling promote as needed (maybe don't need promote="always"; instead have a method on GeoDataFrame instead?)
+            - maybe `promote_to_multi` where `True` = always, `False` = don't do it, `None` do it automatically
+            - Consider promoting truly mixed geometries to lowest common representation (e.g., Points + Lines => GeometryCollection)
+        - wheel building (GEOS)
+        - 0.4 release
+        - Issues with GeoPandas integration tests:
+            - lots of GeoJSON files used for testing, but these don't match because pyogrio sets correct integer types
+            - GDAL uses int32 by default whereas Fiona is using int64 by default
+        - Missing features:
+            - write support for datetime
+            - allow write support for `None` geometry values
+    - GeoParquet
+        - 0.2 requirement for winding order rolled back in 0.3
+        - CRS now optional and by default assumed to be OGS:CRS84
+        - Could do a GeoPandas patch release for matching 0.1 spec; maybe do so for 0.3 but still ambiguous default re: missing CRS
+    - Shapely 2.0
+        - STRtree changes are merged
+        - a few aliases still need to be updated
+- GSoC update
+    - selection process ongoing (note that we cannot publish the decision yet)
+    - for future GSoC, may get better response if we have more specific tasks (similar in focus to PySAL); GeoPandas roadmap might help too
+    - try harder to get potential GSoC contributors to contribute something small early on while they are in the pre-proposal timeframe
+- NumFOCUS SDG update
+    - S2 spherical geometry pilot grant received!
+- GeoPandas 0.11
+    - would be nice to get pyogrio 0.4 in
+    - if possible, get random sampling PR merged
+    - given limited capacity, not try to pull in too many other features
+- Next community meeting:
+    - consider moving to first week of June; aim to dedicate it to roadmap
+    - cancel following one at end of June?
+
+
+
+## 2022-03-31
+
+(attending: Joris van den Bossche, Martin Fleischmann, Brendan Ward)
+
+- Ecosystem updates
+    - pyogrio 0.4 release
+        - release without arm64
+        - aim for release next week
+        - should be able to finish the integration into GeoPandas
+    - shapely 2.0
+    - xyz services keeps getting updated with new services every 1-2 months
+    - dask-geopandas 0.1.0 released
+    - GDAL: initial parquet / arrow driver support: https://github.com/OSGeo/gdal/pull/5477
+- GeoPandas roadmap
+    - moved from last meeting (2x)
+    - Some notes about this in the first meeting notes: https://github.com/geopandas/community/wiki/Community-Meeting-Notes-Archive#2020-05-07-a-first-meeting
+- GSoC update
+    - Applications open on April 4, closes on April 19
+- NumFOCUS SDG update
+    - Benoit submitted proposal for Google S2 spherical geometry pilot
+- GeoPandas 0.11 release
+    - can refresh pure-Python shapefile I/O PR and include in release (would be a different engine)
+    - make pyogrio opt-in via engine keyword if installed; make default if installed in 0.12
+    - need to decide if `index_right` being renamed to right dataframe index name from spatial join should make it into release [PR](https://github.com/geopandas/geopandas/pull/2144) but want to get in the other performance updates
+- growing maintenance backlog
+    - need more help reviewing PRs
+- Plan to have monthly GeoPandas meeting
+- Next meeting (2022/04/28) will be at 20:00 UTC
+    - consider having every other meeting at 17:00 UTC
+- Dask-geopandas meeting times and frequency
+    - stop until next round of GSoC
+- Website
+    - right now sphinx is both documentation and GeoPandas homepage
+    - may want to consider splitting out GeoPandas documentation from homepage, so that can update homepage without having to push a release
+    - put docs at docs.geopandas.org
+    - may want to check w/ NumFOCUS if they can manage the domain
+- NumFOCUS
+    - Need to investigate what it takes to become a fiscally sponsored project
+        - Need roadmap and governance (but we have code of conduct)
 
 ## 2022-01-27
 
